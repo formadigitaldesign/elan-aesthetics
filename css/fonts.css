@@ -1,0 +1,4 @@
+/* Self-hosted fonts (SIL Open Font License). To use Bodoni Moda optical-size cuts (thinner hairlines at large sizes), swap in the *-opsz files from @fontsource-variable/bodoni-moda. */
+@font-face{font-family:"Bodoni Moda";font-style:normal;font-weight:400 900;font-display:swap;src:url("/fonts/bodoni-moda-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-style:italic;font-weight:400 900;font-display:swap;src:url("/fonts/bodoni-moda-wght-italic.woff2") format("woff2")}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/albert-sans-wght-normal.woff2") format("woff2")}
