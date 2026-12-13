@@ -164,6 +164,15 @@ function viewAbout(){
 function viewFaq(){var groups=[];FAQS.forEach(function(f){if(groups.indexOf(f.g)<0)groups.push(f.g)});
  return '<div class="wrap"><div class="page-head rv"><p class="eyebrow">Questions</p><h1 style="margin-top:18px">Frequently asked questions</h1><p>General answers for a fictional studio. A real practice would confirm specifics, including prices and policies, in writing.</p></div><div class="faq-wrap" style="padding-bottom:96px">'+groups.map(function(g){return '<div class="qgroup rv"><h2>'+esc(g)+'</h2>'+FAQS.filter(function(f){return f.g===g}).map(faqItem).join("")+'</div>'}).join("")+'<p style="margin-top:48px;color:var(--taupe-deep)">Still unsure? <a class="link" href="#consultation">Request a consultation <span aria-hidden="true">→</span></a></p></div></div>';
 }
+function viewDemo(){
+ return '<div class="wrap"><div class="page-head rv"><p class="eyebrow">About this demo</p><h1 style="margin-top:18px">A fictional studio, built as a concept</h1><p>ÉLAN Aesthetics is a self-initiated concept project by Forma Digital. Everything here is designed to feel real and is deliberately not.</p></div>'+
+ '<div class="faq-wrap" style="padding-bottom:96px">'+
+ '<div class="qgroup rv"><h2>A fictional studio</h2><p style="color:var(--taupe-deep);max-width:62ch">ÉLAN Aesthetics does not exist. This website demonstrates a luxury medical aesthetics site. Its people, address, phone numbers, email addresses and services are invented placeholders, and no clinicians, licences or credentials are represented.</p></div>'+
+ '<div class="qgroup rv"><h2>AI-generated imagery</h2><p style="color:var(--taupe-deep);max-width:62ch">All photography is custom AI-generated concept imagery created for this demonstration. It shows no real clinic, product, device or person.</p></div>'+
+ '<div class="qgroup rv"><h2>Demonstration website</h2><p style="color:var(--taupe-deep);max-width:62ch">Forms check your entries in your browser only. Nothing is sent, saved or read by anyone, so please do not enter real personal or health information. Treatment text is general information, not medical advice, and describes no guaranteed results.</p></div>'+
+ '<div class="qgroup rv"><h2>Credit</h2><p style="color:var(--taupe-deep);max-width:62ch">A concept project by <a class="link" href="https://formadigital.design" target="_blank" rel="noopener">Forma Digital</a>: art direction, web design and development.</p></div>'+
+ '<p style="margin-top:48px"><a class="link" href="#home"><span aria-hidden="true">←</span> Back to the studio</a></p></div></div>';
+}
 function viewConsult(){
  return '<div class="wrap"><div class="page-head rv"><p class="eyebrow">Consultation</p><h1 style="margin-top:18px">Request a consultation</h1><p>Tell us a little about what you have in mind. A consultation is a conversation, not a commitment.</p></div>'+
  '<div class="form-grid"><div class="rv"><div class="demo-note"><b>Demonstration only.</b> This form is a working example. It checks your entries in your browser and shows a confirmation. Nothing is sent, saved or read by anyone, so please do not enter real personal or health information.</div><dl class="dl2" style="margin-top:32px"><dt>Reply</dt><dd>A real studio would reply within an agreed time</dd><dt>Cost</dt><dd>Confirmed in writing after the consultation</dd><dt>Privacy</dt><dd>Nothing is collected here</dd></dl></div>'+
@@ -228,6 +237,7 @@ function route(){
  else if(h==="treatments"){html=viewTreatments();bind=bindTreatments}
  else if(h==="about")html=viewAbout();
  else if(h==="faq")html=viewFaq();
+ else if(h==="demo"){html=viewDemo();cur="demo"}
  else if(h==="consultation"){html=viewConsult();bind=bindConsult}
  else if(h==="contact"){html=viewContact();bind=bindContact}
  else{html=viewHome();cur="home"}
@@ -250,15 +260,11 @@ function wire(){
   par.forEach(function(a){var r=a.getBoundingClientRect();if(r.bottom<0||r.top>window.innerHeight)return;var pr=(r.top+r.height/2-window.innerHeight/2)/window.innerHeight;var px=a.firstElementChild;if(px)px.style.transform="translateY("+(pr*-5).toFixed(2)+"%)"})}
  if(wire.h)window.removeEventListener("scroll",wire.h);wire.h=onScroll;window.addEventListener("scroll",onScroll,{passive:true});onScroll();
 }
-/* menu, modal, header */
+/* menu, header */
 var mb=$("#menuBtn"),sheet=$("#sheet");
 function closeMenu(){mb.setAttribute("aria-expanded","false");sheet.classList.remove("open");sheet.setAttribute("aria-hidden","true");document.body.style.overflow=""}
 mb.addEventListener("click",function(){var o=mb.getAttribute("aria-expanded")!=="true";mb.setAttribute("aria-expanded",o);sheet.classList.toggle("open",o);sheet.setAttribute("aria-hidden",!o);document.body.style.overflow=o?"hidden":""});
-var modal=$("#modal"),last=null;
-function openModal(){last=document.activeElement;modal.classList.add("open");modal.setAttribute("aria-hidden","false");$("#modalClose").focus()}
-function closeModal(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");if(last&&last.focus)last.focus()}
-$("#demoBtn").addEventListener("click",openModal);$("#modalClose").addEventListener("click",closeModal);modal.addEventListener("click",function(e){if(e.target===modal)closeModal()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMenu();closeModal()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMenu()}});
 window.addEventListener("resize",function(){if(window.innerWidth>980)closeMenu()});
 var hdr=$("header.site"),prog=$("#prog");
 window.addEventListener("scroll",function(){hdr.classList.toggle("scrolled",window.scrollY>10);var m=document.documentElement.scrollHeight-window.innerHeight;prog.style.width=(m>0?window.scrollY/m*100:0)+"%"},{passive:true});
