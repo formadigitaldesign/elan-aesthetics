@@ -1,5 +1,7 @@
 # ÉLAN Aesthetics: mobile scrolling notes
 
+Status: verified smooth on a physical iPhone by the site owner (preview, 2026-12-17) and approved for production. Playbooks: `formadigitaldesign/aurel-estates` `docs/FORMA-MOTION-PLAYBOOK.md`, `formadigitaldesign/morrow-coffee-house` `docs/MOBILE-PERFORMANCE.md`.
+
 ÉLAN uses no GSAP, ScrollTrigger or Forma Motion, so the AUREL/MORROW refresh and tier fixes do not apply. Its scroll cost came from its own handlers in `js/app.js`. Lessons applied from `formadigitaldesign/aurel-estates` (735b671) and `formadigitaldesign/morrow-coffee-house` (f718480).
 
 ## Confirmed causes (baseline, simulated 390 px, 4x CPU, scripted full-page scroll)
