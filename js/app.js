@@ -5,6 +5,7 @@ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&
 var app=$("#app");
 var state={cat:"All",concerns:{},q:"",interest:{}};
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var FULLM=window.matchMedia("(hover:hover) and (pointer:fine) and (min-width:810px)");
 var PHOTOS={"0":"/img/skin-consultation.webp","hero":"/img/hero-treatment-room.webp","1":"/img/clinical-facial.webp","2":"/img/chemical-peel.webp","3":"/img/microneedling.webp","4":"/img/led-light-therapy.webp","5":"/img/laser-resurfacing.webp","6":"/img/neuromodulator.webp","7":"/img/dermal-filler.webp","8":"/img/about-treatment-room.webp","9":"/img/skincare-shelves.webp","10":"/img/cream-texture.webp","11":"/img/olive-branches-vase.webp","12":"/img/towels-river-stones.webp","13":"/img/architectural-corridor.webp"};
 
 /* ---------- lit still-life renders ---------- */
@@ -255,10 +256,19 @@ function wire(){
  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.remove("pre");io.unobserve(en.target)}})},{threshold:.1,rootMargin:"0px 0px -6% 0px"});
  els.forEach(function(el){if(el.getBoundingClientRect().top>H*.92){el.classList.add("pre");io.observe(el)}});
  setTimeout(function(){$$(".pre",app).forEach(function(e){if(e.getBoundingClientRect().top<window.innerHeight*1.2)e.classList.remove("pre")})},2500);
- var par=$$("[data-par]",app);
- function onScroll(){var l=$$(".pre",app);l.forEach(function(e){if(e.getBoundingClientRect().top<window.innerHeight*.9)e.classList.remove("pre")});
-  par.forEach(function(a){var r=a.getBoundingClientRect();if(r.bottom<0||r.top>window.innerHeight)return;var pr=(r.top+r.height/2-window.innerHeight/2)/window.innerHeight;var px=a.firstElementChild;if(px)px.style.transform="translateY("+(pr*-5).toFixed(2)+"%)"})}
- if(wire.h)window.removeEventListener("scroll",wire.h);wire.h=onScroll;window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+ /* Scroll work is batched into one rAF per frame: all reads first, then all writes (the old handler interleaved getBoundingClientRect reads with
+  style writes on every scroll event, forcing a layout each time). Parallax is desktop-only; touch and narrow screens keep native scrolling. */
+ var par=FULLM.matches?$$("[data-par]",app):[],tick=0;
+ function frame(){tick=0;var H2=window.innerHeight,l=$$(".pre",app),rel=[],w=[];
+  l.forEach(function(e){if(e.getBoundingClientRect().top<H2*.9)rel.push(e)});
+  par.forEach(function(a){var r=a.getBoundingClientRect();if(r.bottom<0||r.top>H2)return;var px=a.firstElementChild;if(px)w.push([px,(((r.top+r.height/2-H2/2)/H2)*-5).toFixed(2)])});
+  rel.forEach(function(e){e.classList.remove("pre")});
+  w.forEach(function(x){x[0].style.transform="translateY("+x[1]+"%)"})}
+ function onScroll(){if(!tick)tick=requestAnimationFrame(frame)}
+ if(wire.h)window.removeEventListener("scroll",wire.h);wire.h=onScroll;window.addEventListener("scroll",onScroll,{passive:true});frame();
+ /* touch / narrow: decode lazy photographs one and a half screens before they arrive so Safari never decodes a large image mid-scroll */
+ if(!FULLM.matches){if(wire.d)wire.d.disconnect();wire.d=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var im=e.target;wire.d.unobserve(im);im.loading="eager";if(im.decode)im.decode().catch(function(){})})},{rootMargin:"0px 0px 150% 0px"});
+  $$("img[loading=lazy]",app).forEach(function(im){wire.d.observe(im)})}
 }
 /* menu, header */
 var mb=$("#menuBtn"),sheet=$("#sheet");
@@ -266,7 +276,12 @@ function closeMenu(){mb.setAttribute("aria-expanded","false");sheet.classList.re
 mb.addEventListener("click",function(){var o=mb.getAttribute("aria-expanded")!=="true";mb.setAttribute("aria-expanded",o);sheet.classList.toggle("open",o);sheet.setAttribute("aria-hidden",!o);document.body.style.overflow=o?"hidden":""});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMenu()}});
 window.addEventListener("resize",function(){if(window.innerWidth>980)closeMenu()});
-var hdr=$("header.site"),prog=$("#prog");
-window.addEventListener("scroll",function(){hdr.classList.toggle("scrolled",window.scrollY>10);var m=document.documentElement.scrollHeight-window.innerHeight;prog.style.width=(m>0?window.scrollY/m*100:0)+"%"},{passive:true});
-buildNav();window.addEventListener("hashchange",route);route();
+var hdr=$("header.site"),prog=$("#prog"),pt=0,pmax=0;
+function measure(){pmax=document.documentElement.scrollHeight-window.innerHeight}
+/* progress bar: transform (compositor) instead of width (layout); one write per frame, scroll height cached */
+function pframe(){pt=0;var y=window.scrollY;hdr.classList.toggle("scrolled",y>10);prog.style.transform="scaleX("+(pmax>0?Math.min(1,y/pmax):0).toFixed(4)+")"}
+window.addEventListener("scroll",function(){if(!pt)pt=requestAnimationFrame(pframe)},{passive:true});
+window.addEventListener("resize",function(){measure();pframe()});window.addEventListener("load",function(){measure();pframe()});
+if(window.ResizeObserver)new ResizeObserver(function(){measure()}).observe(document.body);
+buildNav();window.addEventListener("hashchange",route);route();measure();pframe();
 })();
